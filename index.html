@@ -270,6 +270,7 @@ main{display:grid;grid-template-columns:minmax(236px,272px) minmax(0,1fr) minmax
     <nav class="views" id="views" aria-label="切換頁面"><button data-v="lab">研法閣</button><button data-v="tower">試煉塔</button></nav>
     <div class="who" id="who"></div>
     <button class="hbtn" id="cheatBtn">秘訣</button>
+    <button class="hbtn" id="moveBtn">存檔</button>
     <button class="hbtn" id="resetBtn">重新入門</button>
   </header>
   <main>
@@ -346,6 +347,7 @@ main{display:grid;grid-template-columns:minmax(236px,272px) minmax(0,1fr) minmax
 <div class="modal" id="modal" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="save-transfer.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -841,6 +843,8 @@ $('tabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(b){tab=b.dataset
 $('views').onclick=ev=>{const b=ev.target.closest('[data-v]');if(b)location.hash=b.dataset.v==='tower'?'tower':''};
 window.addEventListener('hashchange',()=>{view=location.hash==='#tower'?'tower':'lab';document.body.className='v-'+view;render()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&scClose)scClose()});
+const moveSave=()=>openSaveTransfer({id:'fairymagic',name:'仙魔雙修',keys:[KEY],flush:()=>{if(S)save()},check:(k,s)=>Array.isArray(s.owned)&&s.owned.length>0&&Array.isArray(s.skills)});
+$('moveBtn').onclick=moveSave;
 $('resetBtn').onclick=()=>showStart(true);
 $('cheatBtn').onclick=()=>showCheat();
 
@@ -883,10 +887,11 @@ function showStart(isReset){
      <div class="lbl">選擇靈根（起始屬性）</div>
      <div class="chips">${roots.map(k=>`<button class="chip ${root===k?'on':''}" style="--c:${EL[k].c}" data-r="${k}"><span class="d">${EL[k].n}</span>${full(k)}</button>`).join('')}</div>
      <p style="font-size:12px">五行、陰陽（仙門）、光暗（學院）全部都可以修，每種 1 悟性。雷、時間、空間、分身等異屬性，要融合兩種屬性先領悟。</p>
-     <div style="display:flex;gap:8px">${isReset&&S?'<button class="btn" id="cancelStart" style="flex:1">取消</button>':''}<button class="btn pri" id="goBtn" style="flex:2">${isReset&&S?'放棄修為，重新入門':'踏入山門'}</button></div>
+     <div style="display:flex;gap:8px">${isReset&&S?'<button class="btn" id="cancelStart" style="flex:1">取消</button>':''}<button class="btn pri" id="goBtn" style="flex:2">${isReset&&S?'放棄修為，重新入門':'踏入山門'}</button></div>${isReset&&S?'':'<button class="hbtn" id="moveStart" style="margin-top:10px">匯入存檔</button>'}
     </div>`;
     $('nmIn').oninput=ev=>nm=ev.target.value;
     m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{root=b.dataset.r;draw()});
+    if($('moveStart'))$('moveStart').onclick=moveSave;
     if($('cancelStart'))$('cancelStart').onclick=()=>m.hidden=true;
     $('goBtn').onclick=()=>{
       S={name:nm.trim()||'無名散修',level:1,exp:0,wx:3,floor:1,best:0,owned:[root],skills:[],hands:{L:'s0',R:null},combos:{},rev:[]};
